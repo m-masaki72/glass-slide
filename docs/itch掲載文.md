@@ -11,6 +11,7 @@
 | Genre | Puzzle |
 | Tags | casual, mobile, singleplayer, touch-friendly, high-score |
 | Viewport | 420 × 880 |
+| AI generation disclosure | Yes（Graphics / Sounds / Text & Dialog / Code） |
 | チェックを入れる | Mobile friendly（Portrait）、Fullscreen button |
 | チェックを外す | Automatically start on page load |
 

@@ -12,7 +12,7 @@
 - ゲーム本体は完成。2モード（クラシック／フィーバー）、効果音・BGM、自動セーブまで入っている。
 - 公開用の zip は `tools/build_release.py` で作れる（両モード版＋モード別の単体版2つ）。
 - ランキングサーバーは公開済み（2026-12-18、10章）。
-- ゲームの公開ページはまだない。次にやることは「8. 次にやること」を参照。
+- 公開ページ（itch.io、2026-12-18 公開）: https://mementomori72.itch.io/glass-slide-classic 、 https://mementomori72.itch.io/glass-slide-fever 。掲載文は `docs/itch掲載文.md`。次にやることは「8. 次にやること」を参照。
 
 ## 2. フォルダ構成
 
@@ -136,7 +136,7 @@ CrazyGames は2段階で公開される。Basic Launch（少数のプレイヤ�
 ## 8. 次にやること
 
 1. `python tools/build_release.py v1` でビルド。
-2. itch.io にクラシック版・フィーバー版を出す（Draft で動作確認 → Public）。
+2. （済）itch.io にクラシック版・フィーバー版を出す。更新は `butler push`（`docs/公開手順.md` 9章）。
 3. Cloudflare Pages にも出す（`glass-slide-classic` / `glass-slide-fever`）。Mori Lab に作品として載せる。
 4. Newgrounds、ふりーむ!、PLiCy に出す。
 5. 反応を見て、CrazyGames 対応（7章）に進む。
