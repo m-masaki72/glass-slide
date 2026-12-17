@@ -1,0 +1,26 @@
+name = "glass-slide-ranking"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[build]
+command = "node build-engine.mjs"
+watch_dir = "../src" # ゲーム本体を直したら作り直す。生成先の src/ を監視すると無限に作り直す
+
+[[d1_databases]]
+binding = "DB"
+database_name = "glass-slide-ranking"
+database_id = "e42fc74d-c0b5-4de8-8675-0c59e9bbb254"
+
+# 同じIPからの登録は1分に10回まで
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7201"
+simple = { limit = 10, period = 60 }
+
+# 1ゲーム券は1分に30枚まで（種の選び放題を防ぐ）
+[[ratelimits]]
+name = "TICKETS"
+namespace_id = "7202"
+simple = { limit = 30, period = 60 }

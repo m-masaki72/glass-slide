@@ -494,7 +494,7 @@ def t_start_rows(pg):
 
 # ---------- フィーバーモード ----------
 def fsetup(pg, bars, nxt=NEXT):
-    pg.evaluate("""([bars,nxt])=>{__ws.setMinRows(2);__ws.freeze();__ws.setMode('fever');__ws.run();
+    pg.evaluate("""([bars,nxt])=>{__ws.setMinRows(2);__ws.freeze();__ws.setMode('fever');__ws.seed(7);__ws.reset();__ws.run();
       __ws.setBars(bars);__ws.setNext(nxt);}""", [bars, nxt])
 
 

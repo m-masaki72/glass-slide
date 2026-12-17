@@ -123,6 +123,19 @@ button:active{transform:translateY(1px)}
 #omsg b{display:block;font-size:30px;color:var(--ink);font-weight:600;margin:2px 0 6px}
 .card button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:13px;font-size:15px;font-weight:600;color:var(--ink)}
 .card button.main{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(220,232,250,.82));color:#0b1020;border:0}
+#rkform{display:none;gap:8px;margin-top:12px}
+#rkform input{flex:1;min-width:0;border-radius:13px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);-webkit-user-select:text;user-select:text}
+#rkform button{width:auto;margin:0;padding:10px 14px;font-size:14px;white-space:nowrap}
+#rkform button:disabled{opacity:.45}
+#rkmsg{font-size:13px;color:var(--acc);margin-top:8px;line-height:1.6}
+#rkmsg:empty{display:none}
+#rksub{font-size:12px;color:var(--sub);margin-top:4px}
+#rklist{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow-y:auto;font-size:14px;text-align:left}
+#rklist li{display:flex;gap:8px;padding:7px 8px;border-bottom:1px solid var(--line)}
+#rklist li.me{background:rgba(160,215,255,.16);border-radius:8px}
+#rklist .r{width:2.2em;color:var(--sub);text-align:right}
+#rklist .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rklist .s{font-weight:600}
 .skins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-align:left}
 .skins button{margin:0;padding:10px;font-size:12.5px;text-align:left}
 .skins button.on{border-color:rgba(255,255,255,.8)}
@@ -139,6 +152,7 @@ button:active{transform:translateY(1px)}
 <div class="ctl">
   <button id="bbgm" class="glass" style="flex:0 0 60px" aria-label="BGMのオンオフ">🎵</button>
   <button id="bse" class="glass" style="flex:0 0 60px" aria-label="効果音のオンオフ">🔊</button>
+  <button id="brk" class="glass" style="flex:0 0 46px" aria-label="ランキングを見る">🏆</button>
   <button id="bmode" class="glass" style="flex:1.1"></button>
   <button id="brs" class="glass">最初から</button>
 </div>
@@ -148,8 +162,9 @@ button:active{transform:translateY(1px)}
   <p>⏱ フィーバーモード：時間がたつと下から行がせり上がってくる生き残りモード。板は何手でも動かせます（COMBOはありません。テンポよく割っていくモードです）。割るほどフィーバーゲージが溜まり、満タンで自動的にフィーバー（得点×3・割ると上下の行も砕ける・せり上がりがゆっくりに）。フィーバー中に割り続けると時間が延びて、うまく割り続ければずっと続きます。2列同時や連鎖を出すと次の行に爆弾ガラスが入ります。砂時計は次のせり上がりを3秒遅らせます。</p>
   <p>💥ブレイク（クラシック）：列を割るとゲージが貯まり、満タンでタップした行と上下の計3行を割れます。遊ぶほどランクが上がり、新しいガラスの色（スキン）が解放されます。</p>
 </div>
-<div class="ov" id="overlay"><div class="card glass"><div id="omsg"></div><button id="ob" class="main">もう一度</button></div></div>
+<div class="ov" id="overlay"><div class="card glass"><div id="omsg"></div><form id="rkform"><input id="rkname" class="glass" maxlength="12" placeholder="なまえ（公開されます）" aria-label="ランキングに載せるなまえ" autocomplete="off"><button id="rksend" class="glass">🏆 登録</button></form><div id="rkmsg" role="status"></div><button id="ob" class="main">もう一度</button></div></div>
 <div class="ov" id="pause"><div class="card glass" style="opacity:1;transform:none"><div id="pausemsg" style="font-size:13px;color:var(--sub)">一時停止中</div><div style="font-size:24px;font-weight:600;margin:8px 0 4px">タップで再開</div><div style="font-size:11.5px;color:var(--sub)">フィーバーモードは時間で進むので、画面を離れると止まります</div></div></div>
+<div class="ov" id="rkpanel"><div class="card glass"><div style="font-size:17px;font-weight:600">🏆 ランキング</div><div id="rksub"></div><ol id="rklist"></ol><button id="rkclose" class="main">閉じる</button></div></div>
 <div class="ov" id="confirm"><div class="card glass"><div style="font-size:17px;font-weight:600">最初からやり直しますか？</div><div style="font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6">いまのスコアと途中のデータは消えます。</div><div class="cfrow"><button id="cfno" class="glass">キャンセル</button><button id="cfyes" class="main">最初から</button></div></div></div>
 <div class="ov" id="skinpanel"><div class="card glass"><div style="font-size:13px;color:var(--sub)">ランク</div><div id="rname" style="font-size:22px;font-weight:600;margin-top:2px"></div><div class="rbar"><span id="rfill"></span></div><div id="rnext" style="font-size:11px;color:var(--sub)"></div><div class="skins" id="skinlist"></div><button id="bskclose" class="main">閉じる</button></div></div>
 <script>
@@ -227,7 +242,26 @@ const board=$('board'),bx=board.getContext('2d');
 const nextC=$('next'),nx=nextC.getContext('2d');
 const bgCv=$('bg'),bgx=bgCv.getContext('2d');
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-let rnd=Math.random;
+// ---- 乱数と操作の記録（ランキングのサーバーが同じゲームを再現して点数を確かめる） ----
+// ゲームの抽選は必ず rnd()/ri() を使う。時間で進むフィーバーは STEP 固定刻みで進め、操作を tick 番号つきで残す
+const RULES_VER=1,STEP=8,EV={move:0,tool:1,grab:2,cancel:3};
+let rngS=1,seedNext=null,tick=0,stepAcc=0,rec=null;
+function rnd(){let x=rngS;x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;rngS=x;return x/4294967296}
+function newRun(){
+  const t=seedNext===null?takeTicket():null;
+  const seed=t?t.seed:seedNext===null?(Math.floor(Math.random()*4294967296)>>>0)||1:seedNext;
+  seedNext=null;rngS=seed;tick=0;stepAcc=0;rec={seed,ev:[]};
+  if(t){rec.t=t.t;rec.sig=t.sig}
+  fetchTicket();
+}
+function logEv(k,row,col,d){if(rec)rec.ev.push([tick,k,row,col,d])}
+// ms ぶん進める。フィーバーは端数を持ち越して STEP ずつ（記録と再現を一致させるため）
+function advance(ms){
+  if(mode!=='fever'){update(ms);return}
+  if(paused||confirmOpen)return;
+  stepAcc+=ms;
+  while(stepAcc>=STEP){stepAcc-=STEP;update(STEP)}
+}
 const ri=n=>Math.floor(rnd()*n);
 let cell=40,bars=[],nextRow=[],score=0,lines=0,level=1,combo=0,state='idle',timer=0,flashRows=[],best=0;
 let riseMs=260;const RISE_MS=260,AUTO_RISE_MS=170,FLASH_MS=300,NEXT_MS=380;
@@ -320,8 +354,9 @@ function makeBar(o,row){
   return {id:++idc,row,vr:row,v:0,ox:0,col:o.col,w:o.w,color:typeof o.color==='number'?o.color:0,
     lock:!!o.lock,tnt:!!o.tnt,nail:!!o.nail,prism:!!o.prism,sand:!!o.sand};
 }
+const EMPTY_ROW=Array(COLS).fill(null);
 function occ(bs){
-  const g=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  const g=[];for(let r=0;r<ROWS;r++)g.push(EMPTY_ROW.slice()); // 呼ぶ回数が多いので軽い作り方にする
   for(const b of bs||bars)for(let c=b.col;c<b.col+b.w;c++)g[b.row][c]=b;
   return g;
 }
@@ -406,10 +441,10 @@ function restoreSnap(j){
 // ---- 自動セーブ（モードごと。誤って画面を離れても続きから）
 const SAVE_VER=1,saveKey=m=>'glassslide-save-'+(m||mode);
 function saveGame(){
-  if(state==='over'||state==='init'||frozenForTest)return;
+  if(state!=='idle'||frozenForTest)return; // 動いている途中は保存しない（再開後に記録とずれるため）
   try{
     localStorage.setItem(saveKey(),JSON.stringify({v:SAVE_VER,mode,s:snap(),
-      x:{heatAcc,pressAcc,elapsed,riseClock,feverOn,feverT,feverScore,feverCount,bombQueue,xpCommitted,tierShown}}));
+      x:{heatAcc,pressAcc,elapsed,riseClock,feverOn,feverT,feverScore,feverCount,bombQueue,xpCommitted,tierShown,rec,rngS,tick}}));
   }catch(e){/* storage unavailable */}
 }
 function clearSave(m){try{localStorage.removeItem(saveKey(m))}catch(e){/* storage unavailable */}}
@@ -420,6 +455,11 @@ function tryResume(){
   try{
     restoreSnap(o.s);
     ({heatAcc,pressAcc,elapsed,riseClock,feverOn,feverT,feverScore,feverCount,bombQueue,xpCommitted,tierShown}=o.x);
+    // 記録のない古いセーブは遊べるが、ランキングには登録できない
+    if(o.x.rec&&o.x.rngS){
+      if(rec&&rec.sig)putTicket(rec); // 使わなかった券は次のゲームに回す
+      ({rec,rngS,tick}=o.x);if(mode==='fever')logEv(EV.cancel,0,0,0)}
+    else rec=null;
   }catch(e){clearSave();reset(true);return false}
   if(!bars.length){clearSave();reset(true);return false}
   state='idle';nextT=NEXT_MS;
@@ -437,6 +477,7 @@ function pauseGame(resume){
 }
 function unpause(){paused=false;$('pause').style.display='none';audioInit()}
 function beginMove(b,d){
+  logEv(EV.move,b.row,b.col,d);
   b.col+=d;
   pendingPush=true;clearedThisMove=0;combo=0;sandThisMove=0;state='fall';timer=0;
 }
@@ -586,6 +627,7 @@ function useTool(kind,row,col){
   if(!canUse(kind)||row<0||row>=ROWS||col<0||col>=COLS)return false;
   const set=bars.filter(b=>Math.abs(b.row-row)<=1);
   if(!set.length)return false;
+  logEv(EV.tool,row,col,0);
   gauge=0;score+=20*set.length*level;popText([row],20*set.length*level,1,1,[{t:'BREAK!',k:1}]);
   for(const b of set)shatter(b,1);
   const ids=new Set(set.map(b=>b.id));
@@ -599,6 +641,7 @@ function useTool(kind,row,col){
   return true;
 }
 function update(dt){
+  if(mode==='fever')tick++;
   { // COMBOの段階に応じた立ちのぼる光の粒
     const tier=tierOf(streak);
     const motes=parts.reduce((a,p)=>a+(p.kind==='mote'),0);
@@ -673,6 +716,7 @@ function reset(keepSave){
   elapsed=0;riseClock=0;feverCount=0;feverOn=false;feverT=0;feverScore=0;bombQueue=0;document.body.dataset.fever=0;
   document.body.dataset.mode=mode;loadBest();
   gauge=0;armed=null;xpCommitted=0;heatAcc=0;pressAcc=0;extraPush=0;tierShown=0;document.body.dataset.tier=0;
+  newRun();
   nextRow=genRow();
   for(let i=0;i<START_ROWS;i++)doPush();
   riseOff=0;
@@ -704,21 +748,22 @@ function showResult(){
   endShown=true;
   const ov=$('overlay'),info=endInfo;
   $('omsg').innerHTML='<div class="ot">'+(mode==='fever'?'FEVER MODE':'CLASSIC')+'</div><span class="os" id="oscore">0</span><span class="nb'+'" id="onb">NEW BEST!</span><div class="od" id="odet">'+info.detail.replace(/\n/g,'<br>')+'</div>';
+  rankFormUI();
   ov.style.display='flex';
   requestAnimationFrame(()=>ov.classList.add('show'));
   const t0=performance.now(),dur=info.score?Math.min(1600,600+Math.log10(info.score+1)*220):1;
-  const tick=now=>{
+  const count=now=>{
     const k=Math.min(1,(now-t0-400)/dur);
-    if(k<0){requestAnimationFrame(tick);return}
+    if(k<0){requestAnimationFrame(count);return}
     const e=1-Math.pow(1-k,3);
     $('oscore').textContent=Math.round(info.score*e).toLocaleString();
-    if(k<1)requestAnimationFrame(tick);
+    if(k<1)requestAnimationFrame(count);
     else{
       $('odet').classList.add('on');hud();
       if(info.newBest){$('onb').classList.add('on');play('levelup',{vol:.7})}else play('pluck',{vol:.5});
     }
   };
-  requestAnimationFrame(tick);
+  requestAnimationFrame(count);
 }
 // ---- 表示 ----
 function hud(){
@@ -1189,7 +1234,7 @@ function drawNext(){
 let prev=performance.now();
 function loop(t){
   const dt=Math.min(100,t-prev);prev=t;
-  if(!frozen)update(dt);
+  if(!frozen)advance(dt);
   if(nextT<NEXT_MS){nextT+=dt;drawNext()}
   { const tier=tierOf(streak),el=$('tierglow');
     if(tier>=1&&!reduce){let col=TIERS[tier].col;if(tier===4)col=hslRgb((t/40)%360);
@@ -1199,6 +1244,81 @@ function loop(t){
   draw(t);
   requestAnimationFrame(loop);
 }
+
+// ---- ランキング（登録ボタンを押したときだけ送る。送るのは名前・匿名ID・種・操作の記録） ----
+// 手元（localhost）では本番につながない。つなぐ先は localStorage の glassslide-api で指定する
+function load(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+const RANK={api:/^(localhost|127\.)/.test(location.hostname)?load('glassslide-api'):'https://glass-slide-ranking.m-masaki7272.workers.dev'};
+// 1ゲーム券：サーバーが配る署名つきの種。券で始めたゲームだけ登録できる（都合のよい種を選ばせないため）。次の1枚を先に取っておく
+const TICKET_KEEP=20*864e5;
+let ticketBusy=false;
+function putTicket(t){store('glassslide-ticket',JSON.stringify({seed:t.seed,t:t.t,sig:t.sig}))}
+function peekTicket(){
+  try{const t=JSON.parse(load('glassslide-ticket')||'null');return t&&t.sig&&t.seed>0&&Date.now()-t.t<TICKET_KEEP?t:null}catch(e){return null}
+}
+function takeTicket(){const t=RANK.api?peekTicket():null;if(t)store('glassslide-ticket','');return t}
+function fetchTicket(){
+  if(!RANK.api||ticketBusy||peekTicket())return;
+  ticketBusy=true;
+  rankFetch('/v1/ticket',{method:'POST'}).then(t=>{
+    ticketBusy=false;putTicket(t);
+    // 券なしで始まったばかりで、まだ何も動かしていなければ、券のあるゲームに差し替える
+    if(!frozen&&rec&&!rec.sig&&!rec.ev.length&&!drag&&state!=='over'&&peekTicket()&&(mode==='classic'||tick*STEP<3000))reset(true);
+  }).catch(()=>{ticketBusy=false}); // 失敗したら次のゲームの開始時に取り直す
+}
+let playerTmp='';
+function playerId(){
+  let id=load('glassslide-player')||playerTmp;
+  if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');playerTmp=id;store('glassslide-player',id)}
+  return id;
+}
+function rankFormUI(){
+  const on=RANK.api&&score>0,ok=on&&rec&&rec.sig;
+  $('rkform').style.display=ok?'flex':'none';
+  $('rksend').disabled=false;$('rkmsg').textContent=on&&!ok?'通信できない状態で始めたゲームは、ランキングに登録できません':'';$('rkname').value=load('glassslide-name');
+}
+async function rankFetch(path,opt){
+  const res=await fetch(RANK.api+path,{...opt,signal:AbortSignal.timeout(15000)});
+  const o=await res.json();
+  if(!res.ok)throw new Error(o.error||'');
+  return o;
+}
+async function rankSend(){
+  const name=$('rkname').value.trim(),run=rec;
+  if(!name){$('rkmsg').textContent='なまえを入れてください';return}
+  store('glassslide-name',name);
+  $('rksend').disabled=true;$('rkmsg').textContent='送信中…';
+  let msg;
+  try{
+    const o=await rankFetch('/v1/score',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({v:RULES_VER,mode,seed:run.seed,t:run.t,sig:run.sig,ev:run.ev,name,player:playerId()})});
+    store('glassslide-rid',o.id);
+    msg=(o.improved?'登録しました！ ':'自己ベストは '+o.best.toLocaleString()+' のままです。')+o.rank+'位';
+  }catch(e){
+    if(rec===run)$('rksend').disabled=false;
+    msg=e.message&&/[ぁ-ん]/.test(e.message)?e.message:'通信できませんでした。もう一度お試しください';
+  }
+  if(rec===run)$('rkmsg').textContent=msg; // 待つ間に次のゲームが始まっていたら出さない
+}
+async function rankOpen(){
+  if(state!=='over')confirmOpen=true; // 見ている間はフィーバーの時間を止める
+  const list=$('rklist'),sub=$('rksub'),label=mode==='fever'?'フィーバー':'クラシック';
+  list.textContent='';sub.textContent=label+'：読み込み中…';$('rkpanel').style.display='flex';
+  try{
+    const o=await rankFetch('/v1/ranking?mode='+mode),rid=load('glassslide-rid');
+    sub.textContent=label+(o.items.length?' トップ'+o.items.length:'：まだ記録がありません');
+    list.textContent='';
+    for(const it of o.items){
+      const li=document.createElement('li');if(it.id===rid)li.className='me';
+      for(const [c,v] of [['r',it.rank],['n',it.name],['s',it.score.toLocaleString()]]){const e=document.createElement('span');e.className=c;e.textContent=v;li.appendChild(e)}
+      list.appendChild(li);
+    }
+  }catch(e){sub.textContent='ランキングを読み込めませんでした'}
+}
+$('rkform').addEventListener('submit',e=>{e.preventDefault();rankSend()});
+$('brk').onclick=()=>rankOpen();
+if(!RANK.api)$('brk').style.display='none';
+$('rkclose').onclick=()=>{confirmOpen=false;$('rkpanel').style.display='none'};
 
 // ---- 入力 ----
 window.addEventListener('pagehide',()=>saveGame());
@@ -1221,6 +1341,7 @@ board.addEventListener('pointerdown',e=>{
   if(b.nail){b.ox=5;play('nail',{vol:.8});return}
   const s=slideRange(b);
   drag={bar:b,startX:e.clientX,shift:0,min:-s.left*cell,max:s.right*cell};
+  if(mode==='fever')logEv(EV.grab,b.row,b.col,0); // つかんでいる間はせり上がらないので記録する
   board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('pointermove',e=>{
@@ -1233,9 +1354,10 @@ function release(){
   const b=drag.bar,s=drag.shift;drag=null;
   b.ox=s-d*cell;
   if(d!==0){beginMove(b,d);play('slide',{vol:.85});powersUI()}
+  else if(mode==='fever')logEv(EV.cancel,0,0,0);
 }
 board.addEventListener('pointerup',release);
-board.addEventListener('pointercancel',()=>{drag=null});
+board.addEventListener('pointercancel',()=>{if(drag&&mode==='fever')logEv(EV.cancel,0,0,0);drag=null});
 function arm(k){if(!canUse(k))return;armed=armed===k?null:k;powersUI()}
 $('bbreak').onclick=()=>arm('break');
 function audioButtons(){
@@ -1268,7 +1390,8 @@ window.addEventListener('resize',resize);
 window.__ws={
   COLS,ROWS,LEVELS,RANKS,SKINS,TIERS,tierOf,levelFor,levelStart,rankFor,
   freeze(v){frozen=v!==false},
-  seed(s){let x=(s>>>0)||1;rnd=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}},
+  seed(s){rngS=seedNext=(s>>>0)||1},
+  run0(){return {v:RULES_VER,mode,seed:rec&&rec.seed,t:rec&&rec.t,sig:rec&&rec.sig,ev:rec&&rec.ev}},putTicket,
   reset,
   setBars(list){bars=list.map(o=>makeBar(o,o.row));state='idle';pendingPush=false;drag=null;armed=null},
   setNext(list){nextRow=list.map(o=>({color:0,lock:false,tnt:false,nail:false,prism:false,sand:false,...o}))},
@@ -1279,7 +1402,7 @@ window.__ws={
   setMinRows(v){AUTO.minRows=v},
   noSave(v){frozenForTest=v!==false},saveGame,tryResume,clearSave,isPaused(){return paused},
   setMode(m){mode=m;modeUI();reset()},
-  step(ms){for(let i=0;i<ms;i+=16)update(16)},
+  step(ms){for(let i=0;i<ms;i+=16)advance(16)},
   finishEnding(){endT=END_MS;if(state==='over'&&!endShown&&endInfo)showResult()},
   fever(){return {mode,elapsed,riseClock,feverCount,feverOn,feverT,gauge,bombQueue,level}},
   startFever,
@@ -1299,8 +1422,8 @@ window.__ws={
   clearAudioLog(){snd.log={}},
   snapshot(){return JSON.stringify({s:snap(),state})},
   restore(j){const o=JSON.parse(j);restoreSnap(o.s);state=o.state},
-  trace(max){const tr=[];let i=0,last='';max=max||20000;while(['rise','fall','anim','check','flash'].includes(state)&&i++<max){if(state!==last){tr.push(state==='rise'?'rise@'+bars.length:state);last=state}update(16)}tr.push(state);return tr},
-  run(max){let i=0;max=max||20000;while(['rise','fall','anim','check','flash'].includes(state)&&i++<max)update(16);return state},
+  trace(max){const tr=[];let i=0,last='';max=max||20000;while(['rise','fall','anim','check','flash'].includes(state)&&i++<max){if(state!==last){tr.push(state==='rise'?'rise@'+bars.length:state);last=state}advance(16)}tr.push(state);return tr},
+  run(max){let i=0;max=max||20000;while(['rise','fall','anim','check','flash'].includes(state)&&i++<max)advance(16);return state},
   FEVER,
   genRowAt(lv){const sv=level;level=lv;const r=genRow();level=sv;return r},
   get(){return {heat:heatAcc,tier:tierOf(streak),state,score,lines,level,combo,streak,graceLeft,maxChain,maxStreak,gauge,xp,skin,rank:rankFor(xp),

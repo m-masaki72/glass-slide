@@ -10,3 +10,8 @@ __pycache__/
 # ローカル設定
 .env
 .claude/settings.local.json
+
+# ランキングサーバー
+.wrangler/
+.dev.vars
+worker/src/engine.gen.js

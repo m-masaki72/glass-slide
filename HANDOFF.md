@@ -11,7 +11,8 @@
 
 - ゲーム本体は完成。2モード（クラシック／フィーバー）、効果音・BGM、自動セーブまで入っている。
 - 公開用の zip は `tools/build_release.py` で作れる（両モード版＋モード別の単体版2つ）。
-- まだ公開はしていない。次にやることは「8. 次にやること」を参照。
+- ランキングサーバーは公開済み（2026-12-18、10章）。
+- ゲームの公開ページはまだない。次にやることは「8. 次にやること」を参照。
 
 ## 2. フォルダ構成
 
@@ -22,6 +23,8 @@ src/index.html        ゲーム本体（開発版。テスト用フック window
 src/audio/*.mp3       BGM 4本＋効果音18本（すべて合成した自作素材）
 tools/build_release.py  公開用ビルド（フック除去、モード別版の生成、zip 化）
 tests/test_game.py    自動テスト（Playwright、44件）
+tests/test_ranking.py  ランキングの通しテスト（手元のサーバーに対して実行）
+worker/               ランキングサーバー（Cloudflare Workers＋D1）
 tests/*_exp.py, curve*.py, knobs.py  バランス測定用の簡易AI
 tests/eslint.config.mjs, package.json  ESLint 設定
 audio-gen/make_audio.py  効果音・BGM の生成スクリプト（numpy＋ffmpeg）
@@ -62,11 +65,11 @@ docs/公開手順.md      公開先ごとの操作手順
 
 ## 4. 技術メモ
 
-- 1ファイルの HTML5 canvas ゲーム。外部ライブラリなし、外部通信なし。
+- 1ファイルの HTML5 canvas ゲーム。外部ライブラリなし。外部通信はランキングサーバーだけ（10章）。つながらなくても遊べる。
 - 音: Web Audio API。`fetch('audio/*.mp3')` で読むので、**file:// で開くと音が鳴らない**。確認はローカルサーバーで。
 - BGM は4層（bgm, bgm_l1〜l3。84BPM、16小節、サンプル数が完全一致）を同時再生し、盛り上がりに応じて層の音量を上げる。音はすべて Cメジャー・ペンタトニック（不協和音にしないため）。
 - 状態遷移: init / idle / rise / fall / anim / check / flash / over。
-- 保存データ（localStorage）: `woodslide-best`（クラシックのベスト。旧名のまま）、`glassslide-best-fever`、`glassslide-xp`、`glassslide-skin`、`glassslide-mode`、`glassslide-save-classic` / `-fever`。
+- 保存データ（localStorage）: `woodslide-best`（クラシックのベスト。旧名のまま）、`glassslide-best-fever`、`glassslide-xp`、`glassslide-skin`、`glassslide-mode`、`glassslide-save-classic` / `-fever`。ランキング用に `glassslide-player`（匿名ID）、`-name`、`-rid`（自分の行の印）、`-ticket`（次の1ゲーム券）。
 - スマホ: `@media (pointer:coarse)` で左右に余白（戻るジェスチャーの誤操作対策）。板の選択は0.4マス分の余裕あり。
 
 ## 5. 開発の回し方
@@ -137,7 +140,7 @@ CrazyGames は2段階で公開される。Basic Launch（少数のプレイヤ�
 3. Cloudflare Pages にも出す（`glass-slide-classic` / `glass-slide-fever`）。Mori Lab に作品として載せる。
 4. Newgrounds、ふりーむ!、PLiCy に出す。
 5. 反応を見て、CrazyGames 対応（7章）に進む。
-6. （任意）ランキング: Cloudflare Workers＋D1。不正対策として「乱数の種＋手順」を送り、サーバー側で再現して検証する。デイリーチャレンジ（全員同じ並び）も案。
+6. （任意）デイリーチャレンジ（全員同じ並び）。券の仕組みで日付ごとに同じ種を配れば作れる。
 
 ## 9. これまでの主な判断（やらないと決めたこと）
 
@@ -148,3 +151,27 @@ CrazyGames は2段階で公開される。Basic Launch（少数のプレイヤ�
 - 独自ギミックの追加でルールを複雑にしない。パズルとして完成しているので、COMBO を気持ちよくする方向で調整する。
 - 効果音は物理的なリアルさより和音の気持ちよさを優先（すべてペンタトニック、ピッチの揺らぎなし）。
 - 高COMBO時の演出は見づらくならない程度に抑える（板の後ろに粒子、光と揺れは控えめ）。
+
+## 10. ランキング
+
+- サーバー: `worker/`（Cloudflare Workers `glass-slide-ranking`＋D1 `glass-slide-ranking`）。URL は `src/index.html` の `RANK`。
+- モード別に、1人（匿名ID）につき自己ベスト1件。上位50件を表示する。
+- 送るもの: 登録ボタンを押したときだけ、名前・匿名ID・券・操作の記録を送る。ゲーム開始時には券の取得だけを行う（個人の情報は送らない）。IPアドレスは回数制限にだけ使い、保存しない。
+
+### 不正対策
+
+| 手口 | 対策 |
+|---|---|
+| 点数の書き換え | 点数は受け取らない。種＋操作の記録をサーバーで再現し、計算した点数だけを登録する |
+| 都合のよい種を選ぶ | 種はサーバーが署名つきの「1ゲーム券」で配る（HMAC、30日有効、1分30枚まで） |
+| プログラムで一瞬で解く | 券の発行から届くまでの時間が、記録を遊ぶのに必要な時間より短ければ拒否 |
+| 他人の記録の使い回し | 同じ種は1人しか登録できない |
+| 大量送信・重い計算 | 登録は1分10回まで、本文512KBまで。券と時間の確認は再現計算より前に行う |
+
+- 防げないもの: 実際の時間をかけて自動操作で遊ぶこと、同じ券で何度もやり直すこと。怪しい行や不適切な名前は D1 から消す（`npx wrangler d1 execute glass-slide-ranking --remote --command "DELETE FROM scores WHERE name='…'"`）。
+
+### 変えるときの注意
+
+- **点数や盤面に影響する変更をしたら `RULES_VER` を1つ上げ、サーバーもデプロイし直す。** 古い版の記録は「ゲームが更新されています」と断られる。点数の基準が変わるなら `scores` も消す。
+- デプロイ: `cd worker; npm install; npm run deploy`。署名の鍵は Cloudflare のシークレット `TICKET_KEY`（変えると配布済みの券は無効になる）。
+- 再現の計算は、10分のフィーバーで CPU 30〜90ms（2026-12-18 に本番で実測、すべて成功）。無料プランの目安の 10ms を超えるため、登録が失敗するようになったら、まず CPU 上限（エラー1102）を疑う。

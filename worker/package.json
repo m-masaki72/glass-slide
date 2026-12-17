@@ -1,0 +1,13 @@
+{
+  "name": "glass-slide-ranking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-engine.mjs",
+    "dev": "wrangler d1 migrations apply glass-slide-ranking --local && wrangler dev --port 8787 --var TICKET_KEY:local-dev-only",
+    "deploy": "wrangler d1 migrations apply glass-slide-ranking --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}
