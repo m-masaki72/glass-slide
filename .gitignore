@@ -1,0 +1,12 @@
+# ビルド出力・引き継ぎ用アーカイブ
+dist/
+*.zip
+
+# テスト・静的チェックの生成物
+node_modules/
+tests/game.js
+__pycache__/
+
+# ローカル設定
+.env
+.claude/settings.local.json
