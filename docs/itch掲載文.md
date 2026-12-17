@@ -1,6 +1,6 @@
 # itch.io 掲載文
 
-`USER` は itch.io のユーザー名に置き換える。設定の手順は `公開手順.md` の3章・9章。
+設定の手順は `公開手順.md` の3章・9章。
 
 ## 共通の設定
 
@@ -41,7 +41,7 @@
 
 Drag the glass bars sideways to fill a whole row and shatter it. A new row rises after every move, so think ahead. No time limit. The in-game text is in Japanese. If you submit a score, the name you enter is shown publicly.
 
-時間に追われる速いモードは、こちらです → [グラススライド フィーバー](https://USER.itch.io/glass-slide-fever)
+時間に追われる速いモードは、こちらです → [グラススライド フィーバー](https://mementomori72.itch.io/glass-slide-fever)
 
 ## フィーバー
 
@@ -70,4 +70,4 @@ Drag the glass bars sideways to fill a whole row and shatter it. A new row rises
 
 Rows of glass keep rising. Drag the bars sideways to fill a row, shatter it, and stay alive. Fill the gauge to enter Fever: triple score and bigger breaks. The in-game text is in Japanese. If you submit a score, the name you enter is shown publicly.
 
-じっくり考えるモードは、こちらです → [グラススライド クラシック](https://USER.itch.io/glass-slide-classic)
+じっくり考えるモードは、こちらです → [グラススライド クラシック](https://mementomori72.itch.io/glass-slide-classic)
