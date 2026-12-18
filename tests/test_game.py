@@ -723,10 +723,39 @@ def t_ui_drag(pg):
     assert bars_at(s, 9) == [(0, 2), (2, 1), (4, 2), (6, 2)], s['bars']
 
 
+@test
+def t_english(pg):
+    """英語にすると、画面のどこにも日本語が残らない（言語ボタンの「日本語」を除く）"""
+    ja = r"""()=>{const J=/[ぁ-んァ-ヶ一-龠、。（）「」]/,out=[];
+      const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      while(w.nextNode()){const e=w.currentNode.parentElement;if(J.test(w.currentNode.data)&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&!e.closest('[lang=ja],script,style,#blang,#rklist'))out.push(w.currentNode.data)}
+      for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]'))for(const a of ['aria-label','placeholder','title'])if(e.id!=='blang'&&J.test(e.getAttribute(a)||''))out.push(e.getAttribute(a));
+      return out}"""
+    vis = "()=>document.getElementById('brs').innerText.trim()"
+    assert pg.evaluate(vis) == '最初から'
+    pg.click('#blang')
+    try:
+        assert pg.evaluate(vis) == 'Restart' and pg.evaluate("document.documentElement.lang") == 'en'
+        assert pg.evaluate("[...__ws.LEVELS.filter(l=>l.intro),...__ws.RANKS,...__ws.SKINS].every(o=>o.en)")
+        for m in ('classic', 'fever'):
+            (setup if m == 'classic' else fsetup)(pg, [{'row': r, 'col': 0, 'w': 1} for r in range(10)] + [{'row': 9, 'col': 2, 'w': 1}])
+            assert pg.evaluate(ja) == [], (m, pg.evaluate(ja))
+        setup(pg, [{'row': r, 'col': 0, 'w': 1} for r in range(10)] + [{'row': 9, 'col': 2, 'w': 1}])
+        pg.evaluate("__ws.setStreak(12,2)")
+        pg.evaluate("__ws.freeze(false)")
+        pg.evaluate("__ws.move(9,2,1)")
+        pg.wait_for_timeout(5500)
+        assert get(pg)['state'] == 'over' and pg.is_visible('#oscore')
+        assert pg.evaluate(ja) == [], pg.evaluate(ja)
+    finally:
+        pg.evaluate("document.getElementById('blang').click()")
+    assert pg.evaluate(vis) == '最初から'
+
+
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        pg = browser.new_page(viewport={'width': 400, 'height': 860})
+        pg = browser.new_page(viewport={'width': 400, 'height': 860}, locale='ja-JP')
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))

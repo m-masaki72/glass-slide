@@ -63,7 +63,7 @@ def play(pg, mode, tk, think):
 def main():
     with sync_playwright() as p:
         br = p.chromium.launch()
-        pg = br.new_page(viewport={'width': 400, 'height': 860})
+        pg = br.new_page(viewport={'width': 400, 'height': 860}, locale='ja-JP')
         errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.add_init_script(f"localStorage.setItem('glassslide-api','{API}')")

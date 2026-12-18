@@ -1,6 +1,6 @@
 # グラススライド（GLASS SLIDE）引き継ぎ
 
-最終更新: 2026-12-16
+最終更新: 2026-12-18
 作者: 森（m-masaki72）
 
 この文書が引き継ぎのマスター。公開手順の細かい操作は `docs/公開手順.md` にある。
@@ -10,6 +10,7 @@
 ## 1. いまの状態（ひとことで）
 
 - ゲーム本体は完成。2モード（クラシック／フィーバー）、効果音・BGM、自動セーブまで入っている。
+- 日本語と英語に対応（2026-12-18。ブラウザの言語で選び、ヘッダーのボタンで切り替え）。
 - 公開用の zip は `tools/build_release.py` で作れる（両モード版＋モード別の単体版2つ）。
 - ランキングサーバーは公開済み（2026-12-18、10章）。
 - 公開ページ（itch.io、2026-12-18 公開）: https://mementomori72.itch.io/glass-slide-classic 、 https://mementomori72.itch.io/glass-slide-fever 。掲載文は `docs/itch掲載文.md`。次にやることは「8. 次にやること」を参照。
@@ -22,7 +23,7 @@ CLAUDE.md             Claude Code 向けの短い指示
 src/index.html        ゲーム本体（開発版。テスト用フック window.__ws 入り）
 src/audio/*.mp3       BGM 4本＋効果音18本（すべて合成した自作素材）
 tools/build_release.py  公開用ビルド（フック除去、モード別版の生成、zip 化）
-tests/test_game.py    自動テスト（Playwright、44件）
+tests/test_game.py    自動テスト（Playwright、45件）
 tests/test_ranking.py  ランキングの通しテスト（手元のサーバーに対して実行）
 worker/               ランキングサーバー（Cloudflare Workers＋D1）
 tests/*_exp.py, curve*.py, knobs.py  バランス測定用の簡易AI
@@ -69,7 +70,7 @@ docs/公開手順.md      公開先ごとの操作手順
 - 音: Web Audio API。`fetch('audio/*.mp3')` で読むので、**file:// で開くと音が鳴らない**。確認はローカルサーバーで。
 - BGM は4層（bgm, bgm_l1〜l3。84BPM、16小節、サンプル数が完全一致）を同時再生し、盛り上がりに応じて層の音量を上げる。音はすべて Cメジャー・ペンタトニック（不協和音にしないため）。
 - 状態遷移: init / idle / rise / fall / anim / check / flash / over。
-- 保存データ（localStorage）: `woodslide-best`（クラシックのベスト。旧名のまま）、`glassslide-best-fever`、`glassslide-xp`、`glassslide-skin`、`glassslide-mode`、`glassslide-save-classic` / `-fever`。ランキング用に `glassslide-player`（匿名ID）、`-name`、`-rid`（自分の行の印）、`-ticket`（次の1ゲーム券）。
+- 保存データ（localStorage）: `woodslide-best`（クラシックのベスト。旧名のまま）、`glassslide-best-fever`、`glassslide-xp`、`glassslide-skin`、`glassslide-mode`、`glassslide-lang`（表示言語）、`glassslide-save-classic` / `-fever`。ランキング用に `glassslide-player`（匿名ID）、`-name`、`-rid`（自分の行の印）、`-ticket`（次の1ゲーム券）。
 - スマホ: `@media (pointer:coarse)` で左右に余白（戻るジェスチャーの誤操作対策）。板の選択は0.4マス分の余裕あり。
 
 ## 5. 開発の回し方
@@ -80,7 +81,7 @@ cd src; python -m http.server 8765
 
 # 自動テスト（別ターミナルで上のサーバーを起動したまま）
 pip install playwright; playwright install chromium
-python tests/test_game.py          # 44/44 が通ること
+python tests/test_game.py          # 45/45 が通ること
 
 # 静的チェック（<script> の中身を game.js に抜き出して）
 cd tests; npm install
@@ -135,7 +136,7 @@ CrazyGames は2段階で公開される。Basic Launch（少数のプレイヤ�
 
 ## 8. 次にやること
 
-1. `python tools/build_release.py v1` でビルド。
+1. `python tools/build_release.py v2` でビルド（itch.io は 2026-12-18 に v2＝英語対応版へ更新済み）。
 2. （済）itch.io にクラシック版・フィーバー版を出す。更新は `butler push`（`docs/公開手順.md` 9章）。
 3. Cloudflare Pages にも出す（`glass-slide-classic` / `glass-slide-fever`）。Mori Lab に作品として載せる。
 4. Newgrounds、ふりーむ!、PLiCy に出す。

@@ -15,7 +15,7 @@ Windows では Python に **`PYTHONUTF8=1` が必須**。付けないとテス�
 # 開発サーバー（テストにも必要。file:// では fetch が効かず音が鳴らない）
 python -m http.server 8765 --bind 127.0.0.1 -d src
 
-# 全テスト（上のサーバーを起動したまま。44/44 が通ること）
+# 全テスト（上のサーバーを起動したまま。45/45 が通ること）
 PYTHONUTF8=1 python tests/test_game.py
 
 # 公開用ビルド（dist/ に両モード版・classic・fever の3フォルダと zip）
@@ -84,6 +84,15 @@ PYTHONUTF8=1 python tests/fever_exp.py '[["base",800]]' 10
 - `test_game.py` の `t_difficulty_curve` と `knobs.py` は `curve.py` の、`curve2.py` は `knobs.py` のソースを切り出して使う。
 
 `dist/` は生成物なので直接編集しない。
+
+## 日本語と英語
+
+表示はブラウザの言語が日本語なら日本語、それ以外は英語。ヘッダーの `#blang` で切り替え、`glassslide-lang` に保存する。
+
+- HTML の固定文は `<span lang="ja">…</span><span lang="en">…</span>` を並べ、`<html lang>` に応じて CSS で片方を隠す。aria-label は `data-en` に英語を書く。
+- JS で作る文は `tx('日本語','English')` を通す。RANKS・SKINS は `en`、LEVELS の紹介文は `en` に英語を持つ。切替時に再描画する関数は `$('blang').onclick` に並んでいる。
+- サーバーのエラーは `{error, error_en}` で返す（`fail(status, 日本語, 英語)`）。
+- テストのブラウザは `locale='ja-JP'` で開く（日本語の文字列を調べるテストがあるため）。英語は `t_english` が、見えている文に日本語が残らないことを調べる。
 
 ## 音
 

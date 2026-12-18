@@ -47,15 +47,16 @@ def lock_mode(s, m, v):
     s = sub1(r'\n\s*<button id="bmode"[^>]*></button>', '', s)
     s = sub1(r"mode=localStorage\.getItem\('glassslide-mode'\)==='fever'\?'fever':'classic';", f"mode='{m}';", s)
     s = sub1(r"function modeUI\(\)\{.*?\n\$\('bmode'\)\.onclick=.*?\nmodeUI\(\);",
-             'document.body.dataset.mode=mode;', s, re.S)
+             'function modeUI(){document.body.dataset.mode=mode}\\nmodeUI();', s, re.S)
     tip = re.search(r'<div class="tip">(.*?)</div>', s, re.S)
     ps = re.findall(r'<p>.*?</p>', tip.group(1), re.S)
     assert len(ps) == 4, len(ps)
     if m == 'classic':
-        keep = [ps[0], ps[1], ps[3].replace('（クラシック）', '')]
+        keep = [ps[0], ps[1], ps[3].replace('（クラシック）', '').replace(' (Classic)', '')]
     else:
-        keep = [ps[2].replace('⏱ フィーバーモード：', ''),
-                '<p>遊ぶほどランクが上がり、新しいガラスの色（スキン）が解放されます。</p>']
+        keep = [ps[2].replace('⏱ フィーバーモード：', '').replace('⏱ Fever mode: ', ''),
+                '<p><span lang="ja">遊ぶほどランクが上がり、新しいガラスの色（スキン）が解放されます。</span>'
+                '<span lang="en">The more you play, the higher your rank, and each rank unlocks a new set of glass colors (skins).</span></p>']
     s = s[:tip.start(1)] + '\n  ' + '\n  '.join(keep) + '\n' + s[tip.end(1):]
     assert 'bmode' not in s
     return s

@@ -23,6 +23,10 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:-apple-system,system
 .top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:var(--bw,340px);margin:2px 0 8px}
 h1{font-size:15px;font-weight:300;letter-spacing:.42em;margin:0;color:rgba(255,255,255,.88);text-shadow:0 1px 0 rgba(0,0,0,.5)}
 h1 b{font-weight:700}
+/* 固定文は日英を両方書き、<html lang> で出し分ける */
+html[lang=en] [lang=ja],html[lang=ja] [lang=en]{display:none!important}
+.langbtn{margin:0 6px 0 auto}
+.top .rankbtn{white-space:nowrap}
 .rankbtn{border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink);font-weight:600}
 .hud{display:flex;gap:6px;width:100%;max-width:var(--bw,340px);margin-bottom:6px}
 .hud div{flex:1;border-radius:12px;padding:6px 4px 5px;text-align:center}
@@ -56,7 +60,7 @@ canvas.cv{display:block;border-radius:14px}
 body[data-tier="4"] .streak .cb{background:linear-gradient(90deg,#ff8ad8,#ffd36e,#7ef0ff,#c49bff,#ff8ad8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 1.6s linear infinite}
 @keyframes rainbow{to{background-position:200% 0}}
 </style>
-<div class="top"><h1><b>GLASS</b> SLIDE</h1><button id="brank" class="glass rankbtn">💠 ガラス玉</button></div>
+<div class="top"><h1><b>GLASS</b> SLIDE</h1><button id="blang" class="glass rankbtn langbtn"></button><button id="brank" class="glass rankbtn">💠 ガラス玉</button></div>
 <div class="hud">
   <div class="glass"><small>SCORE</small><b id="score">0</b></div>
   <div class="glass"><small>BEST</small><b id="best">0</b></div>
@@ -66,7 +70,7 @@ body[data-tier="4"] .streak .cb{background:linear-gradient(90deg,#ff8ad8,#ffd36e
 <div class="lvbar"><span id="lvfill"></span></div>
 <div class="streak" id="streak">&nbsp;</div>
 <div class="wrap"><canvas id="board" class="cv glass"></canvas><div id="toast" class="glass"></div><div id="hint" class="glass"></div></div>
-<div class="nextlabel">▲ 次に押し上がってくる行 <b id="nextwarn"></b></div>
+<div class="nextlabel">▲ <span lang="ja">次に押し上がってくる行</span><span lang="en">Next row</span> <b id="nextwarn"></b></div>
 <canvas id="next" class="cv glass"></canvas>
 <div class="rise"><div class="rtrack"><i id="risebar"></i></div><span id="risetxt"></span></div>
 <style>
@@ -146,27 +150,27 @@ button:active{transform:translateY(1px)}
 .rbar span{display:block;height:100%;background:#fff}
 </style>
 <div class="pw">
-  <div id="fevergauge" class="glass"><div class="fill" id="fgfill"></div><span id="fgtxt">フィーバー 0%</span></div>
-  <button id="bbreak" class="glass"><div class="fill" id="gfill"></div><span>💥 ブレイク<small id="gtxt">0%</small></span></button>
+  <div id="fevergauge" class="glass"><div class="fill" id="fgfill"></div><span id="fgtxt">FEVER 0%</span></div>
+  <button id="bbreak" class="glass"><div class="fill" id="gfill"></div><span>💥 <span lang="ja">ブレイク</span><span lang="en">Break</span><small id="gtxt">0%</small></span></button>
 </div>
 <div class="ctl">
-  <button id="bbgm" class="glass" style="flex:0 0 60px" aria-label="BGMのオンオフ">🎵</button>
-  <button id="bse" class="glass" style="flex:0 0 60px" aria-label="効果音のオンオフ">🔊</button>
-  <button id="brk" class="glass" style="flex:0 0 46px" aria-label="ランキングを見る">🏆</button>
+  <button id="bbgm" class="glass" style="flex:0 0 60px" aria-label="BGMのオンオフ" data-en="Music on/off">🎵</button>
+  <button id="bse" class="glass" style="flex:0 0 60px" aria-label="効果音のオンオフ" data-en="Sound effects on/off">🔊</button>
+  <button id="brk" class="glass" style="flex:0 0 46px" aria-label="ランキングを見る" data-en="View ranking">🏆</button>
   <button id="bmode" class="glass" style="flex:1.1"></button>
-  <button id="brs" class="glass">最初から</button>
+  <button id="brs" class="glass"><span lang="ja">最初から</span><span lang="en">Restart</span></button>
 </div>
 <div class="tip">
-  <p>ガラスの板を横にドラッグして隙間を埋め、横一列をそろえると割れます。🔁 クラシックでは、1手ごとに下から新しい行が1つ押し上がり、一番上の行まで届くとゲームオーバー。盤面が4行より少なくなると、手番を使わずに自動でせり上がります（COMBOの猶予は減りません）。</p>
-  <p>列を割る手を続けると COMBO がつながり、得点倍率がどんどん上がります（割れない手があっても数手の猶予あり）。COMBOが伸びるほど NICE→GREAT→FEVER→OVERDRIVE と段階が上がり、得点倍率が大きくなる代わりに、追加で行がせり上がるようになります（次の手で2行上がるときは予告が出ます）。COMBOが切れると元のペースに戻ります。レベルが上がると、爆弾ガラス（上下も割る）、プリズム（同じ色の板を全部割る）、鍵付き（2回そろえる）、砂時計（割るとCOMBOの猶予+1）が順に登場します。</p>
-  <p>⏱ フィーバーモード：時間がたつと下から行がせり上がってくる生き残りモード。板は何手でも動かせます（COMBOはありません。テンポよく割っていくモードです）。割るほどフィーバーゲージが溜まり、満タンで自動的にフィーバー（得点×3・割ると上下の行も砕ける・せり上がりがゆっくりに）。フィーバー中に割り続けると時間が延びて、うまく割り続ければずっと続きます。2列同時や連鎖を出すと次の行に爆弾ガラスが入ります。砂時計は次のせり上がりを3秒遅らせます。</p>
-  <p>💥ブレイク（クラシック）：列を割るとゲージが貯まり、満タンでタップした行と上下の計3行を割れます。遊ぶほどランクが上がり、新しいガラスの色（スキン）が解放されます。</p>
+  <p><span lang="ja">ガラスの板を横にドラッグして隙間を埋め、横一列をそろえると割れます。🔁 クラシックでは、1手ごとに下から新しい行が1つ押し上がり、一番上の行まで届くとゲームオーバー。盤面が4行より少なくなると、手番を使わずに自動でせり上がります（COMBOの猶予は減りません）。</span><span lang="en">Drag glass bars sideways to close the gaps. Fill a whole row and it shatters. 🔁 In Classic, one new row rises from below after every move, and the game ends when the glass reaches the top row. When fewer than 4 rows are left, new rows rise on their own without using a move (your COMBO grace is not spent).</span></p>
+  <p><span lang="ja">列を割る手を続けると COMBO がつながり、得点倍率がどんどん上がります（割れない手があっても数手の猶予あり）。COMBOが伸びるほど NICE→GREAT→FEVER→OVERDRIVE と段階が上がり、得点倍率が大きくなる代わりに、追加で行がせり上がるようになります（次の手で2行上がるときは予告が出ます）。COMBOが切れると元のペースに戻ります。レベルが上がると、爆弾ガラス（上下も割る）、プリズム（同じ色の板を全部割る）、鍵付き（2回そろえる）、砂時計（割るとCOMBOの猶予+1）が順に登場します。</span><span lang="en">Keep breaking rows move after move to build a COMBO and raise your score multiplier (you can miss a few moves before it ends). Longer COMBOs climb through NICE → GREAT → FEVER → OVERDRIVE: the multiplier grows, but extra rows start to rise (you get a warning when the next move brings 2 rows). When the COMBO ends, the pace returns to normal. Higher levels introduce Bomb glass (also breaks bars above and below), Prism (breaks every bar of the same color), Locked bars (clear them twice) and Hourglass (+1 COMBO grace).</span></p>
+  <p><span lang="ja">⏱ フィーバーモード：時間がたつと下から行がせり上がってくる生き残りモード。板は何手でも動かせます（COMBOはありません。テンポよく割っていくモードです）。割るほどフィーバーゲージが溜まり、満タンで自動的にフィーバー（得点×3・割ると上下の行も砕ける・せり上がりがゆっくりに）。フィーバー中に割り続けると時間が延びて、うまく割り続ければずっと続きます。2列同時や連鎖を出すと次の行に爆弾ガラスが入ります。砂時計は次のせり上がりを3秒遅らせます。</span><span lang="en">⏱ Fever mode: A survival mode where rows rise over time. Move bars as often as you like (there is no COMBO here, just keep breaking). Breaking rows fills the Fever gauge, and Fever starts by itself when the gauge is full: score ×3, rows above and below shatter too, and rows rise more slowly. Keep breaking during Fever to extend it, for as long as you can keep going. Clearing 2 rows at once or making a chain puts Bomb glass in the next row. Hourglass delays the next rise by 3 seconds.</span></p>
+  <p><span lang="ja">💥ブレイク（クラシック）：列を割るとゲージが貯まり、満タンでタップした行と上下の計3行を割れます。遊ぶほどランクが上がり、新しいガラスの色（スキン）が解放されます。</span><span lang="en">💥 Break (Classic): Breaking rows fills the gauge. When it is full, use Break and tap a row to smash it along with the rows above and below. The more you play, the higher your rank, and each rank unlocks a new set of glass colors (skins).</span></p>
 </div>
-<div class="ov" id="overlay"><div class="card glass"><div id="omsg"></div><form id="rkform"><input id="rkname" class="glass" maxlength="12" placeholder="なまえ（公開されます）" aria-label="ランキングに載せるなまえ" autocomplete="off"><button id="rksend" class="glass">🏆 登録</button></form><div id="rkmsg" role="status"></div><button id="ob" class="main">もう一度</button></div></div>
-<div class="ov" id="pause"><div class="card glass" style="opacity:1;transform:none"><div id="pausemsg" style="font-size:13px;color:var(--sub)">一時停止中</div><div style="font-size:24px;font-weight:600;margin:8px 0 4px">タップで再開</div><div style="font-size:11.5px;color:var(--sub)">フィーバーモードは時間で進むので、画面を離れると止まります</div></div></div>
-<div class="ov" id="rkpanel"><div class="card glass"><div style="font-size:17px;font-weight:600">🏆 ランキング</div><div id="rksub"></div><ol id="rklist"></ol><button id="rkclose" class="main">閉じる</button></div></div>
-<div class="ov" id="confirm"><div class="card glass"><div style="font-size:17px;font-weight:600">最初からやり直しますか？</div><div style="font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6">いまのスコアと途中のデータは消えます。</div><div class="cfrow"><button id="cfno" class="glass">キャンセル</button><button id="cfyes" class="main">最初から</button></div></div></div>
-<div class="ov" id="skinpanel"><div class="card glass"><div style="font-size:13px;color:var(--sub)">ランク</div><div id="rname" style="font-size:22px;font-weight:600;margin-top:2px"></div><div class="rbar"><span id="rfill"></span></div><div id="rnext" style="font-size:11px;color:var(--sub)"></div><div class="skins" id="skinlist"></div><button id="bskclose" class="main">閉じる</button></div></div>
+<div class="ov" id="overlay"><div class="card glass"><div id="omsg"></div><form id="rkform"><input id="rkname" class="glass" maxlength="12" placeholder="なまえ（公開されます）" aria-label="ランキングに載せるなまえ" data-en="Name for the ranking" autocomplete="off"><button id="rksend" class="glass">🏆 <span lang="ja">登録</span><span lang="en">Submit</span></button></form><div id="rkmsg" role="status"></div><button id="ob" class="main"><span lang="ja">もう一度</span><span lang="en">Play again</span></button></div></div>
+<div class="ov" id="pause"><div class="card glass" style="opacity:1;transform:none"><div id="pausemsg" style="font-size:13px;color:var(--sub)"></div><div style="font-size:24px;font-weight:600;margin:8px 0 4px"><span lang="ja">タップで再開</span><span lang="en">Tap to resume</span></div><div style="font-size:11.5px;color:var(--sub)"><span lang="ja">フィーバーモードは時間で進むので、画面を離れると止まります</span><span lang="en">Fever mode runs on time, so it pauses when you leave</span></div></div></div>
+<div class="ov" id="rkpanel"><div class="card glass"><div style="font-size:17px;font-weight:600">🏆 <span lang="ja">ランキング</span><span lang="en">Ranking</span></div><div id="rksub"></div><ol id="rklist"></ol><button id="rkclose" class="main"><span lang="ja">閉じる</span><span lang="en">Close</span></button></div></div>
+<div class="ov" id="confirm"><div class="card glass"><div style="font-size:17px;font-weight:600"><span lang="ja">最初からやり直しますか？</span><span lang="en">Start over?</span></div><div style="font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6"><span lang="ja">いまのスコアと途中のデータは消えます。</span><span lang="en">Your current score and progress will be lost.</span></div><div class="cfrow"><button id="cfno" class="glass"><span lang="ja">キャンセル</span><span lang="en">Cancel</span></button><button id="cfyes" class="main"><span lang="ja">最初から</span><span lang="en">Start over</span></button></div></div></div>
+<div class="ov" id="skinpanel"><div class="card glass"><div style="font-size:13px;color:var(--sub)"><span lang="ja">ランク</span><span lang="en">Rank</span></div><div id="rname" style="font-size:22px;font-weight:600;margin-top:2px"></div><div class="rbar"><span id="rfill"></span></div><div id="rnext" style="font-size:11px;color:var(--sub)"></div><div class="skins" id="skinlist"></div><button id="bskclose" class="main"><span lang="ja">閉じる</span><span lang="en">Close</span></button></div></div>
 <script>
 (function(){
 'use strict';
@@ -189,27 +193,27 @@ let endT=0,endShown=false,endRise=0,endInfo=null;
 const END_GRAY_ROW=70,END_MS=2300;
 let mode='classic',elapsed=0,riseClock=0,feverCount=0,feverOn=false,feverT=0,feverScore=0,bombQueue=0;
 // ---- ランクとスキン ----
-const RANKS=[{n:'ガラス玉',xp:0},{n:'ビー玉',xp:3000},{n:'水晶',xp:10000},{n:'琥珀',xp:25000},{n:'エメラルド',xp:50000},{n:'ルビー',xp:100000},{n:'ダイヤモンド',xp:200000}];
+const RANKS=[{n:'ガラス玉',en:'Glass Bead',xp:0},{n:'ビー玉',en:'Marble',xp:3000},{n:'水晶',en:'Crystal',xp:10000},{n:'琥珀',en:'Amber',xp:25000},{n:'エメラルド',en:'Emerald',xp:50000},{n:'ルビー',en:'Ruby',xp:100000},{n:'ダイヤモンド',en:'Diamond',xp:200000}];
 const SKINS=[
-  {id:'crystal',n:'クリスタル',c:['#3fb2ff','#5a78f5','#a46bff','#ff5c96','#ffb23e','#33d098']},
-  {id:'ocean',n:'オーシャン',c:['#1ea7e0','#2c5fd0','#17c5b0','#86dcff','#4a3fd6','#a8f0d8']},
-  {id:'sakura',n:'サクラ',c:['#ff8fb6','#ffd0df','#de5a8a','#c792ff','#ffd27a','#f7f1ff']},
-  {id:'amber',n:'アンバー',c:['#ff9a2a','#ffd24a','#d65a26','#9a5a24','#f3e2a8','#c99a2e']},
-  {id:'emerald',n:'エメラルド',c:['#18b86c','#86e07a','#0e8a6a','#c3ef6a','#38cfc6','#3f7f4c']},
-  {id:'ruby',n:'ルビー',c:['#e0204c','#ff7070','#a8123a','#ffa284','#8a1d62','#ffc8a8']},
-  {id:'diamond',n:'ダイヤモンド',c:['#eaf4ff','#bcdcff','#d8ceff','#ffdcee','#cffff0','#fff3c4']}
+  {id:'crystal',n:'クリスタル',en:'Crystal',c:['#3fb2ff','#5a78f5','#a46bff','#ff5c96','#ffb23e','#33d098']},
+  {id:'ocean',n:'オーシャン',en:'Ocean',c:['#1ea7e0','#2c5fd0','#17c5b0','#86dcff','#4a3fd6','#a8f0d8']},
+  {id:'sakura',n:'サクラ',en:'Sakura',c:['#ff8fb6','#ffd0df','#de5a8a','#c792ff','#ffd27a','#f7f1ff']},
+  {id:'amber',n:'アンバー',en:'Amber',c:['#ff9a2a','#ffd24a','#d65a26','#9a5a24','#f3e2a8','#c99a2e']},
+  {id:'emerald',n:'エメラルド',en:'Emerald',c:['#18b86c','#86e07a','#0e8a6a','#c3ef6a','#38cfc6','#3f7f4c']},
+  {id:'ruby',n:'ルビー',en:'Ruby',c:['#e0204c','#ff7070','#a8123a','#ffa284','#8a1d62','#ffc8a8']},
+  {id:'diamond',n:'ダイヤモンド',en:'Diamond',c:['#eaf4ff','#bcdcff','#d8ceff','#ffdcee','#cffff0','#fff3c4']}
 ];
 // ---- レベル設計（簡易AIの生存手数で検証済み） ----
 const LEVELS=[
   {at:0, gaps:[2,3],maxW:2,w4:0,  tnt:0,  prism:0,  sand:0,  lock:0,  nail:0,grace:4},
-  {at:3, gaps:[2,3],maxW:3,w4:0,  tnt:.12,prism:0,  sand:0,  lock:0,  nail:0,grace:4,intro:'💥 爆弾ガラス 登場！\n割れるとき、上下の隣り合う板も割ります'},
-  {at:8, gaps:[2,3],maxW:3,w4:0,  tnt:.10,prism:.08,sand:0,  lock:0,  nail:0,grace:4,intro:'💎 プリズム 登場！\n割れると、同じ色の板を盤面からすべて割ります'},
-  {at:14,gaps:[2,3],maxW:3,w4:0,  tnt:.10,prism:.08,sand:0,  lock:.06,nail:0,grace:3,intro:'🔒 鍵付き 登場！\n1回目で鍵が外れ、2回目で割れます\n\n⏱ COMBOの猶予が3手になります'},
-  {at:21,gaps:[2,2],maxW:3,w4:0,  tnt:.10,prism:.08,sand:.08,lock:.08,nail:0,grace:3,intro:'⌛ 砂時計ガラス 登場！\n割ると COMBO の猶予が1手のびます'},
+  {at:3, gaps:[2,3],maxW:3,w4:0,  tnt:.12,prism:0,  sand:0,  lock:0,  nail:0,grace:4,intro:'💥 爆弾ガラス 登場！\n割れるとき、上下の隣り合う板も割ります',en:'💥 Bomb glass!\nAlso breaks the bars touching it above and below'},
+  {at:8, gaps:[2,3],maxW:3,w4:0,  tnt:.10,prism:.08,sand:0,  lock:0,  nail:0,grace:4,intro:'💎 プリズム 登場！\n割れると、同じ色の板を盤面からすべて割ります',en:'💎 Prism!\nBreaks every bar of the same color'},
+  {at:14,gaps:[2,3],maxW:3,w4:0,  tnt:.10,prism:.08,sand:0,  lock:.06,nail:0,grace:3,intro:'🔒 鍵付き 登場！\n1回目で鍵が外れ、2回目で割れます\n\n⏱ COMBOの猶予が3手になります',en:'🔒 Locked bars!\nThe 1st clear unlocks, the 2nd one breaks\n\n⏱ COMBO grace is now 3 moves'},
+  {at:21,gaps:[2,2],maxW:3,w4:0,  tnt:.10,prism:.08,sand:.08,lock:.08,nail:0,grace:3,intro:'⌛ 砂時計ガラス 登場！\n割ると COMBO の猶予が1手のびます',en:'⌛ Hourglass!\nBreak it for +1 move of COMBO grace'},
   {at:29,gaps:[2,2],maxW:3,w4:0,  tnt:.10,prism:.07,sand:.08,lock:.10,nail:0,grace:3},
-  {at:38,gaps:[2,2],maxW:3,w4:.25,tnt:.09,prism:.07,sand:.10,lock:.10,nail:0,grace:2,intro:'📏 4マスの長い板 登場！\n\n⏱ COMBOの猶予が2手になります'},
+  {at:38,gaps:[2,2],maxW:3,w4:.25,tnt:.09,prism:.07,sand:.10,lock:.10,nail:0,grace:2,intro:'📏 4マスの長い板 登場！\n\n⏱ COMBOの猶予が2手になります',en:'📏 Long 4-cell bars!\n\n⏱ COMBO grace is now 2 moves'},
   {at:48,gaps:[2,2],maxW:3,w4:.7, tnt:.08,prism:.06,sand:.10,lock:.12,nail:0,grace:2},
-  {at:60,gaps:[1,2],maxW:3,w4:.8, tnt:.08,prism:.06,sand:.12,lock:.16,nail:0,grace:2,intro:'🔥 最終段階\n隙間が減ります。砂時計でCOMBOをつなごう'}
+  {at:60,gaps:[1,2],maxW:3,w4:.8, tnt:.08,prism:.06,sand:.12,lock:.16,nail:0,grace:2,intro:'🔥 最終段階\n隙間が減ります。砂時計でCOMBOをつなごう',en:'🔥 Final stage\nFewer gaps. Use Hourglasses to keep your COMBO'}
 ];
 const EXTRA_EVERY=15;
 const GRACE_MAX=5;
@@ -238,6 +242,10 @@ function levelStart(lv){
 }
 function rankFor(xp){let r=0;for(let i=0;i<RANKS.length;i++)if(xp>=RANKS[i].xp)r=i;return r}
 const $=id=>document.getElementById(id);
+// ---- 表示する言語（選んでいなければブラウザの言語。日本語以外は英語） ----
+let lang='ja';
+try{lang=localStorage.getItem('glassslide-lang')||(/^ja/i.test(navigator.language)?'ja':'en')}catch(e){/* storage unavailable */}
+const tx=(ja,en)=>lang==='en'?en:ja,nameOf=o=>tx(o.n,o.en);
 const board=$('board'),bx=board.getContext('2d');
 const nextC=$('next'),nx=nextC.getContext('2d');
 const bgCv=$('bg'),bgx=bgCv.getContext('2d');
@@ -466,13 +474,13 @@ function tryResume(){
   document.body.dataset.fever=feverOn?1:0;document.body.dataset.tier=tierOf(streak);
   drawNext();hud();updateStreak();powersUI();layersUpdate();
   if(mode==='fever')pauseGame(true);
-  else toast('前回の続きから再開しました');
+  else toast(tx('前回の続きから再開しました','Picked up where you left off'));
   return true;
 }
 // 一時停止（フィーバーモードの再開時）：タップで再開
 function pauseGame(resume){
   paused=true;
-  $('pausemsg').textContent=resume?'前回の続きから':'一時停止中';
+  $('pausemsg').textContent=resume?tx('前回の続きから','Your last game'):tx('一時停止中','Paused');
   $('pause').style.display='flex';
 }
 function unpause(){paused=false;$('pause').style.display='none';audioInit()}
@@ -497,7 +505,7 @@ function endSettle(){
     else if(streak>0){
       if(graceLeft>0)graceLeft--;
       else{
-        if(streak>=3){fx.push({y:cell*2.2,lines:[{t:'COMBO '+streak+' 終了',k:5},{t:'最高 '+maxStreak,k:3}],life:1600,max:1600});play('pluck',{rate:.5,vol:.45})}
+        if(streak>=3){fx.push({y:cell*2.2,lines:[{t:tx('COMBO '+streak+' 終了','COMBO '+streak+' over'),k:5},{t:tx('最高 ','Best ')+maxStreak,k:3}],life:1600,max:1600});play('pluck',{rate:.5,vol:.45})}
         streak=0;graceLeft=0;
       }
     }
@@ -529,7 +537,7 @@ function tierCheck(){
   const t=tierOf(streak);
   if(t>tierShown&&t>=1){
     const T=TIERS[t];
-    fx.push({banner:true,y:cell*ROWS*.42,lines:[{t:T.name+'!',k:6},{t:'得点 ×'+(T.mult*(1+.5*streak)).toFixed(1)+(T.rate&&mode==='classic'?'　せり上がり加速':''),k:3}],life:1500,max:1500,col:T.col});
+    fx.push({banner:true,y:cell*ROWS*.42,lines:[{t:T.name+'!',k:6},{t:tx('得点','Score')+' ×'+(T.mult*(1+.5*streak)).toFixed(1)+(T.rate&&mode==='classic'?tx('　せり上がり加速',' · rows rise faster'):''),k:3}],life:1500,max:1500,col:T.col});
     play('levelup',{vol:.7,vary:0});if(!reduce){flashA=Math.max(flashA,.22+t*.05);shake=Math.max(shake,4+t*2)}
   }
   tierShown=t;
@@ -543,14 +551,14 @@ function addGauge(v){
 }
 function startFever(){
   feverOn=true;feverCount++;feverT=FEVER.feverMs;feverScore=0;gauge=100;
-  fx.push({banner:true,y:cell*ROWS*.42,lines:[{t:'FEVER!',k:6},{t:'得点×3・割ると上下も砕ける・割り続けると延長',k:3}],life:1700,max:1700,col:'255,200,90'});
+  fx.push({banner:true,y:cell*ROWS*.42,lines:[{t:'FEVER!',k:6},{t:tx('得点×3・割ると上下も砕ける・割り続けると延長','Score ×3 · bigger breaks · keep breaking to extend'),k:3}],life:1700,max:1700,col:'255,200,90'});
   play('levelup',{vol:.9});play('charge',{vol:.6,delay:.15});
   if(!reduce){flashA=.3;shake=8}
   document.body.dataset.fever=1;layersUpdate();
 }
 function endFever(){
   feverOn=false;gauge=0;
-  fx.push({y:cell*2.4,lines:[{t:'FEVER 終了',k:5},{t:'+'+feverScore.toLocaleString(),k:0}],life:1800,max:1800});
+  fx.push({y:cell*2.4,lines:[{t:tx('FEVER 終了','FEVER over'),k:5},{t:'+'+feverScore.toLocaleString(),k:0}],life:1800,max:1800});
   play('pluck',{rate:.5,vol:.5});
   document.body.dataset.fever=0;layersUpdate();
 }
@@ -589,17 +597,17 @@ function applyClear(){
   });
   let gain=Math.round(100*n*n*combo*level*(1+.5*streak)*TIERS[tierOf(streak)].mult)+extra.size*50*level;
   if(feverOn){notes0.push({t:'FEVER ×3',k:6});gain*=3;feverScore+=gain;feverT=Math.min(FEVER.feverMax,feverT+n*FEVER.feverPerLine(level)*(combo>=2?1.5:1))}
-  if(mode==='fever'&&(n>=2||combo>=2)&&!feverOn){bombQueue++;notes0.push({t:'💣 爆弾ガラス 生成',k:4})}
+  if(mode==='fever'&&(n>=2||combo>=2)&&!feverOn){bombQueue++;notes0.push({t:tx('💣 爆弾ガラス 生成','💣 Bomb glass coming'),k:4})}
   const notes=notes0;
   if(tntPos.length){
-    notes.push({t:'爆弾ガラス!',k:4});play('boom');
+    notes.push({t:tx('爆弾ガラス!','BOMB!'),k:4});play('boom');
     for(const p0 of tntPos)rings.push({x:p0.x,y:p0.y,life:650,max:650,r0:cell*3.2});
   }
   if(prismBars.length){
-    notes.push({t:'プリズム!',k:2});play('prism',{vary:0,delay:.05});
+    notes.push({t:tx('プリズム!','PRISM!'),k:2});play('prism',{vary:0,delay:.05});
     for(const pb of prismBars)rings.push({x:(pb.col+pb.w/2)*cell,y:(pb.row+.5)*cell,life:800,max:800,r0:cell*12,prism:true});
   }
-  if(sandBars.length){notes.push({t:mode==='fever'?'⌛ せり上がり +'+3*sandBars.length+'秒':'⌛ 猶予 +'+sandBars.length,k:3});play('charge',{vol:.5,delay:.12})}
+  if(sandBars.length){notes.push({t:mode==='fever'?tx('⌛ せり上がり +'+3*sandBars.length+'秒','⌛ Next rise +'+3*sandBars.length+'s'):tx('⌛ 猶予 +','⌛ Grace +')+sandBars.length,k:3});play('charge',{vol:.5,delay:.12})}
   if(!bars.length){gain+=3000*level;notes.push({t:'PERFECT!',k:1})}
   score+=gain;lines+=n;
   if(mode==='fever'){if(!feverOn)addGauge(n*FEVER.gaugePerLine+(combo-1)*8+extra.size)}
@@ -607,7 +615,7 @@ function applyClear(){
   const nl=mode==='fever'?level:levelFor(lines);
   if(nl>level){
     const intros=[];
-    for(let lv=level+1;lv<=nl;lv++){const d=LEVELS[lv-1];if(d&&d.intro)intros.push(d.intro)}
+    for(let lv=level+1;lv<=nl;lv++){const d=LEVELS[lv-1];if(d&&d.intro)intros.push(tx(d.intro,d.en))}
     level=nl;
     notes.push({t:'LEVEL '+level,k:2});
     play('levelup',{delay:.25,vary:0,vol:.9});
@@ -659,7 +667,7 @@ function update(dt){
     elapsed+=dt;
     const nl=1+Math.floor(elapsed/FEVER.levelEvery);
     if(nl>level){
-      const intros=[];for(let lv=level+1;lv<=nl;lv++){const d=LEVELS[lv-1];if(d&&d.intro)intros.push(d.intro)}
+      const intros=[];for(let lv=level+1;lv<=nl;lv++){const d=LEVELS[lv-1];if(d&&d.intro)intros.push(tx(d.intro,d.en))}
       level=nl;fx.push({y:cell*1.4,lines:[{t:'LEVEL '+level,k:2}],life:1200,max:1200});play('levelup',{vol:.6});layersUpdate();
       if(intros.length)toast(intros.join('\n\n'));hud();
     }
@@ -737,8 +745,9 @@ function gameOver(){
   const r0=rankFor(xp),gainXp=Math.max(0,score-xpCommitted);
   xp+=gainXp;xpCommitted=score;store('glassslide-xp',xp);
   const r1=rankFor(xp);
-  let detail=(mode==='fever'?'生存 '+fmtTime(elapsed)+'　レベル '+level+'　最大連鎖 '+maxChain+'　フィーバー '+feverCount+'回':'レベル '+level+'　最大連鎖 '+maxChain+'　最長COMBO '+maxStreak)+'\n経験値 +'+gainXp.toLocaleString();
-  if(r1>r0)detail+='\n\n✨ ランクアップ！「'+RANKS[r1].n+'」\n新しいスキン「'+SKINS[r1].n+'」が使えます';
+  const lc=tx('レベル '+level+'　最大連鎖 '+maxChain,'Level '+level+' · Best chain '+maxChain);
+  let detail=(mode==='fever'?tx('生存 ','Time ')+fmtTime(elapsed)+tx('　',' · ')+lc+tx('　フィーバー '+feverCount+'回',' · Fevers '+feverCount):lc+tx('　最長COMBO ',' · Best COMBO ')+maxStreak)+tx('\n経験値 +','\nXP +')+gainXp.toLocaleString();
+  if(r1>r0)detail+=tx('\n\n✨ ランクアップ！「'+RANKS[r1].n+'」\n新しいスキン「'+SKINS[r1].n+'」が使えます','\n\n✨ Rank up! '+RANKS[r1].en+'\nNew skin unlocked: '+SKINS[r1].en);
   endInfo={score,newBest,detail};
   hud();powersUI();rankUI();
   $('best').textContent=prevBest.toLocaleString(); // 新記録は結果カードで明かす
@@ -771,12 +780,12 @@ function hud(){
   $('level').textContent=level;$('lines').textContent=lines;
   if(mode==='fever'){
     const into=elapsed%FEVER.levelEvery;
-    $('lvnext').textContent='生存 '+fmtTime(elapsed);
+    $('lvnext').textContent=tx('生存 ','Time ')+fmtTime(elapsed);
     $('lvfill').style.width=into/FEVER.levelEvery*100+'%';
     return;
   }
   const a=levelStart(level),b=levelStart(level+1);
-  $('lvnext').textContent='次まで'+(b-lines)+'列';
+  $('lvnext').textContent=tx('次まで'+(b-lines)+'列',(b-lines)+' to next');
   $('lvfill').style.width=Math.min(100,(lines-a)/(b-a)*100)+'%';
 }
 function fmtTime(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -785,33 +794,33 @@ function feverUI(){
   const now=performance.now();if(now-lastFeverUI<100)return;lastFeverUI=now;
   const iv=FEVER.riseEvery(level),k=feverOn?feverT/FEVER.feverMax:Math.max(0,Math.min(1,riseClock/iv));
   const rb=$('risebar');rb.style.width=(k*100)+'%';rb.classList.toggle('soon',!feverOn&&iv-riseClock<1000);rb.classList.toggle('stop',feverOn);
-  $('risetxt').textContent=feverOn?'FEVER 残り'+(feverT/1000).toFixed(1)+'秒（割ると延長）':'次のせり上がりまで '+Math.max(0,(iv-riseClock)/1000).toFixed(1)+'秒';
+  $('risetxt').textContent=feverOn?tx('FEVER 残り','FEVER ')+(feverT/1000).toFixed(1)+tx('秒（割ると延長）','s (break to extend)'):tx('次のせり上がりまで ','Next rise in ')+Math.max(0,(iv-riseClock)/1000).toFixed(1)+tx('秒','s');
   const gf=$('fgfill');gf.style.width=(feverOn?feverT/FEVER.feverMax*100:gauge)+'%';
-  $('fgtxt').textContent=feverOn?'FEVER!':'フィーバー '+Math.floor(gauge)+'%';
+  $('fgtxt').textContent=feverOn?'FEVER!':tx('フィーバー ','FEVER ')+Math.floor(gauge)+'%';
   $('fevergauge').classList.toggle('on',feverOn);
-  $('lvnext').textContent='生存 '+fmtTime(elapsed);
+  $('lvnext').textContent=tx('生存 ','Time ')+fmtTime(elapsed);
   $('lvfill').style.width=(elapsed%FEVER.levelEvery)/FEVER.levelEvery*100+'%';
 }
 function powersUI(){
-  $('gfill').style.width=gauge+'%';$('gtxt').textContent=gauge>=100?'タップして使う':Math.floor(gauge)+'%';
+  $('gfill').style.width=gauge+'%';$('gtxt').textContent=gauge>=100?tx('タップして使う','Tap to use'):Math.floor(gauge)+'%';
   $('bbreak').classList.toggle('full',gauge>=100);
   $('bbreak').disabled=gauge<100||state==='over';
   $('bbreak').classList.toggle('armed',armed==='break');
   const hint=$('hint');
-  if(armed){hint.style.display='block';hint.textContent='💥 割る行をタップ（上下も）'}
+  if(armed){hint.style.display='block';hint.textContent=tx('💥 割る行をタップ（上下も）','💥 Tap a row to break it (and its neighbors)')}
   else hint.style.display='none';
 }
 function rankUI(){
   const r=rankFor(xp);
-  $('brank').textContent='💠 '+RANKS[r].n;
-  $('rname').textContent=RANKS[r].n;
+  $('brank').textContent='💠 '+nameOf(RANKS[r]);
+  $('rname').textContent=nameOf(RANKS[r]);
   const nx0=RANKS[r+1];
   $('rfill').style.width=nx0?Math.min(100,(xp-RANKS[r].xp)/(nx0.xp-RANKS[r].xp)*100)+'%':'100%';
-  $('rnext').textContent=nx0?'経験値 '+xp.toLocaleString()+' / 次の「'+nx0.n+'」まで '+(nx0.xp-xp).toLocaleString():'経験値 '+xp.toLocaleString()+'（最高ランク）';
+  $('rnext').textContent=tx('経験値 ','XP ')+xp.toLocaleString()+(nx0?tx(' / 次の「'+nx0.n+'」まで ',' / next rank ('+nx0.en+') in ')+(nx0.xp-xp).toLocaleString():tx('（最高ランク）',' (top rank)'));
   const list=$('skinlist');list.innerHTML='';
   SKINS.forEach((s,i)=>{
     const b=document.createElement('button');b.className='glass'+(s.id===skin?' on':'');b.disabled=i>r;
-    b.innerHTML=(i>r?'🔒 ':s.id===skin?'✓ ':'')+s.n+'<br><small style="color:var(--sub)">'+(i>r?'「'+RANKS[i].n+'」で解放':'使用可')+'</small><div class="sw">'+s.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';
+    b.innerHTML=(i>r?'🔒 ':s.id===skin?'✓ ':'')+nameOf(s)+'<br><small style="color:var(--sub)">'+(i>r?tx('「'+RANKS[i].n+'」で解放','Unlocks at '+RANKS[i].en):tx('使用可','Available'))+'</small><div class="sw">'+s.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';
     b.onclick=()=>{skin=s.id;store('glassslide-skin',skin);spriteCache.clear();drawNext();drawBg();rankUI()};
     list.appendChild(b);
   });
@@ -824,8 +833,8 @@ function updateStreak(){
   const g=mode==='fever'?0:P().grace,dots=Array.from({length:Math.max(g,graceLeft,1)},(_,i)=>'<i class="'+(i<graceLeft?'':'off')+'"></i>').join('');
   const T=TIERS[tierOf(streak)],warn=mode==='classic'&&((T.rate>0&&heatAcc+T.rate>=1-1e-9)||(baseRate()>0&&pressAcc+baseRate()>=1-1e-9));
   el.style.setProperty('--tc','rgb('+T.col+')');
-  el.innerHTML='<span class="cb">'+(T.name?'<i class="tn">'+T.name+'</i>':'')+'COMBO<b>'+streak+'</b></span><span class="mul">×'+(T.mult*(1+.5*streak)).toFixed(1)+'</span>'+(mode==='fever'?'<span class="ctime"><i id="combobar"></i></span>':'<span class="gr" title="猶予">'+(g?dots:'')+'</span>');
-  $('nextwarn').textContent=warn?'⚠ 次の手は2行せり上がる':'';
+  el.innerHTML='<span class="cb">'+(T.name?'<i class="tn">'+T.name+'</i>':'')+'COMBO<b>'+streak+'</b></span><span class="mul">×'+(T.mult*(1+.5*streak)).toFixed(1)+'</span>'+(mode==='fever'?'<span class="ctime"><i id="combobar"></i></span>':'<span class="gr" title="'+tx('猶予','Grace')+'">'+(g?dots:'')+'</span>');
+  $('nextwarn').textContent=warn?tx('⚠ 次の手は2行せり上がる','⚠ 2 rows after your next move'):'';
   el.className='streak on'+(graceLeft>0||!g?'':' last')+(streak>lastStreakShown?' pop':'');
   lastStreakShown=streak;
 }
@@ -865,7 +874,7 @@ function makeCracks(row){
 function popText(rows,gain,chain,n,extra){
   const y=(rows.reduce((a,b)=>a+b,0)/rows.length+.5)*cell;
   const ls=[{t:'+'+gain.toLocaleString(),k:0}];
-  if(chain>=2)ls.push({t:chain+'連鎖',k:1});
+  if(chain>=2)ls.push({t:tx(chain+'連鎖',chain+' CHAIN'),k:1});
   if(n>=2)ls.push({t:n+' LINES',k:2});
   if(streak>=1)ls.push({t:'COMBO '+(streak+1),k:5});
   ls.push(...extra);
@@ -1275,45 +1284,45 @@ function playerId(){
 function rankFormUI(){
   const on=RANK.api&&score>0,ok=on&&rec&&rec.sig;
   $('rkform').style.display=ok?'flex':'none';
-  $('rksend').disabled=false;$('rkmsg').textContent=on&&!ok?'通信できない状態で始めたゲームは、ランキングに登録できません':'';$('rkname').value=load('glassslide-name');
+  $('rksend').disabled=false;$('rkmsg').textContent=on&&!ok?tx('通信できない状態で始めたゲームは、ランキングに登録できません','This game started offline, so it can’t be submitted to the ranking'):'';$('rkname').value=load('glassslide-name');
 }
 async function rankFetch(path,opt){
   const res=await fetch(RANK.api+path,{...opt,signal:AbortSignal.timeout(15000)});
   const o=await res.json();
-  if(!res.ok)throw new Error(o.error||'');
+  if(!res.ok)throw Object.assign(new Error(),{shown:tx(o.error,o.error_en)}); // shown: そのまま画面に出せる文
   return o;
 }
 async function rankSend(){
   const name=$('rkname').value.trim(),run=rec;
-  if(!name){$('rkmsg').textContent='なまえを入れてください';return}
+  if(!name){$('rkmsg').textContent=tx('なまえを入れてください','Please enter a name');return}
   store('glassslide-name',name);
-  $('rksend').disabled=true;$('rkmsg').textContent='送信中…';
+  $('rksend').disabled=true;$('rkmsg').textContent=tx('送信中…','Sending…');
   let msg;
   try{
     const o=await rankFetch('/v1/score',{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({v:RULES_VER,mode,seed:run.seed,t:run.t,sig:run.sig,ev:run.ev,name,player:playerId()})});
     store('glassslide-rid',o.id);
-    msg=(o.improved?'登録しました！ ':'自己ベストは '+o.best.toLocaleString()+' のままです。')+o.rank+'位';
+    msg=tx((o.improved?'登録しました！ ':'自己ベストは '+o.best.toLocaleString()+' のままです。')+o.rank+'位',(o.improved?'Submitted! ':'Your best is still '+o.best.toLocaleString()+'. ')+'Rank #'+o.rank);
   }catch(e){
     if(rec===run)$('rksend').disabled=false;
-    msg=e.message&&/[ぁ-ん]/.test(e.message)?e.message:'通信できませんでした。もう一度お試しください';
+    msg=e.shown||tx('通信できませんでした。もう一度お試しください','Couldn’t connect. Please try again');
   }
   if(rec===run)$('rkmsg').textContent=msg; // 待つ間に次のゲームが始まっていたら出さない
 }
 async function rankOpen(){
   if(state!=='over')confirmOpen=true; // 見ている間はフィーバーの時間を止める
-  const list=$('rklist'),sub=$('rksub'),label=mode==='fever'?'フィーバー':'クラシック';
-  list.textContent='';sub.textContent=label+'：読み込み中…';$('rkpanel').style.display='flex';
+  const list=$('rklist'),sub=$('rksub'),label=mode==='fever'?tx('フィーバー','Fever'):tx('クラシック','Classic');
+  list.textContent='';sub.textContent=label+tx('：読み込み中…',': loading…');$('rkpanel').style.display='flex';
   try{
     const o=await rankFetch('/v1/ranking?mode='+mode),rid=load('glassslide-rid');
-    sub.textContent=label+(o.items.length?' トップ'+o.items.length:'：まだ記録がありません');
+    sub.textContent=label+(o.items.length?tx(' トップ',' top ')+o.items.length:tx('：まだ記録がありません',': no scores yet'));
     list.textContent='';
     for(const it of o.items){
       const li=document.createElement('li');if(it.id===rid)li.className='me';
       for(const [c,v] of [['r',it.rank],['n',it.name],['s',it.score.toLocaleString()]]){const e=document.createElement('span');e.className=c;e.textContent=v;li.appendChild(e)}
       list.appendChild(li);
     }
-  }catch(e){sub.textContent='ランキングを読み込めませんでした'}
+  }catch(e){sub.textContent=tx('ランキングを読み込めませんでした','Couldn’t load the ranking')}
 }
 $('rkform').addEventListener('submit',e=>{e.preventDefault();rankSend()});
 $('brk').onclick=()=>rankOpen();
@@ -1367,9 +1376,19 @@ function audioButtons(){
 $('bbgm').onclick=()=>{audioInit();snd.bgm=!snd.bgm;audioButtons();bgmUpdate()};
 $('bse').onclick=()=>{audioInit();snd.se=!snd.se;audioButtons()};
 audioButtons();
-function modeUI(){$('bmode').textContent=mode==='fever'?'⏱ フィーバー':'🔁 クラシック';document.body.dataset.mode=mode}
-$('bmode').onclick=()=>{saveGame();mode=mode==='fever'?'classic':'fever';store('glassslide-mode',mode);modeUI();reset(true);if(tryResume())return;toast(mode==='fever'?'⏱ フィーバーモード\n時間でせり上がる生き残りモード。\n割り続けてフィーバーを狙おう':'🔁 クラシック\n1手ごとにせり上がるターン制')};
+function modeUI(){$('bmode').textContent=mode==='fever'?tx('⏱ フィーバー','⏱ Fever'):tx('🔁 クラシック','🔁 Classic');document.body.dataset.mode=mode}
+$('bmode').onclick=()=>{saveGame();mode=mode==='fever'?'classic':'fever';store('glassslide-mode',mode);modeUI();reset(true);if(tryResume())return;toast(mode==='fever'?tx('⏱ フィーバーモード\n時間でせり上がる生き残りモード。\n割り続けてフィーバーを狙おう','⏱ Fever mode\nSurvive as rows rise over time.\nKeep breaking to reach Fever'):tx('🔁 クラシック\n1手ごとにせり上がるターン制','🔁 Classic\nTurn-based: a row rises after every move'))};
 modeUI();
+// 言語の切り替え。固定文は CSS、それ以外はここと各表示関数の tx() で変わる
+const titleJa=document.title;
+function langUI(){
+  document.documentElement.lang=lang;document.title=tx(titleJa,'Glass Slide');
+  document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.ja=e.dataset.ja||e.getAttribute('aria-label');e.setAttribute('aria-label',tx(e.dataset.ja,e.dataset.en))});
+  $('rkname').placeholder=tx('なまえ（公開されます）','Name (shown publicly)');
+  $('blang').textContent=tx('EN','日本語');$('blang').setAttribute('aria-label',tx('Switch to English','日本語に切り替える'));
+}
+$('blang').onclick=()=>{lang=tx('en','ja');store('glassslide-lang',lang);langUI();modeUI();hud();updateStreak();powersUI();rankUI()};
+langUI();
 // 最初から：進行中なら確認ダイアログ（フィーバーモードは開いている間は時間を止める）
 function openConfirm(){
   confirmOpen=true;$('confirm').style.display='flex';

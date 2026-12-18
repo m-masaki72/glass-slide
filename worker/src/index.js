@@ -11,7 +11,7 @@ const CORS = {
   'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400',
 };
 const json = (o, status = 200) => Response.json(o, { status, headers: { ...CORS, 'cache-control': 'no-store' } });
-const fail = (status, error) => json({ error }, status);
+const fail = (status, error, error_en) => json({ error, error_en }, status);
 
 const cleanName = (s) => [...s.normalize('NFKC').replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 12).join('').trim();
 async function hash(s) {
@@ -27,7 +27,7 @@ async function hmacKey(env) {
 const ticketText = (seed, t) => new TextEncoder().encode(`v1.${seed}.${t}`);
 async function ticket(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'local';
-  if (!(await env.TICKETS.limit({ key: ip })).success) return fail(429, '少し時間をおいてからお試しください');
+  if (!(await env.TICKETS.limit({ key: ip })).success) return fail(429, '少し時間をおいてからお試しください', 'Too many requests. Please wait a moment and try again');
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1, t = Date.now();
   const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await hmacKey(env), ticketText(seed, t)));
   return json({ seed, t, sig: Array.from(sig, (b) => b.toString(16).padStart(2, '0')).join('') });
@@ -46,7 +46,7 @@ const validEvent = (e) => Array.isArray(e) && e.length === 5 && e.every(Number.i
 
 async function ranking(url, env) {
   const mode = url.searchParams.get('mode');
-  if (!MODES.includes(mode)) return fail(400, 'モードの指定が正しくありません');
+  if (!MODES.includes(mode)) return fail(400, 'モードの指定が正しくありません', 'Invalid mode');
   const { results } = await env.DB.prepare(
     'SELECT substr(player,1,12) AS id, name, score, level FROM scores WHERE mode=? ORDER BY score DESC, created_at LIMIT 50').bind(mode).all();
   return json({ items: results.map((r, i) => ({ rank: i + 1, ...r })) });
@@ -67,27 +67,27 @@ async function readBody(req) {
 
 async function submit(req, env) {
   const ip = req.headers.get('cf-connecting-ip') || 'local'; // 回数制限にだけ使い、保存しない
-  if (!(await env.LIMIT.limit({ key: ip })).success) return fail(429, '少し時間をおいてからお試しください');
+  if (!(await env.LIMIT.limit({ key: ip })).success) return fail(429, '少し時間をおいてからお試しください', 'Too many requests. Please wait a moment and try again');
   const b = await readBody(req);
-  if (!b || typeof b !== 'object') return fail(400, '記録を読み取れませんでした');
-  if (b.v !== RULES) return fail(409, 'ゲームが更新されています。ページを読み込み直してください');
+  if (!b || typeof b !== 'object') return fail(400, '記録を読み取れませんでした', 'Couldn’t read the game record');
+  if (b.v !== RULES) return fail(409, 'ゲームが更新されています。ページを読み込み直してください', 'The game has been updated. Please reload the page');
   const name = typeof b.name === 'string' ? cleanName(b.name) : '';
-  if (!name) return fail(400, 'なまえを入れてください');
+  if (!name) return fail(400, 'なまえを入れてください', 'Please enter a name');
   if (!MODES.includes(b.mode) || typeof b.player !== 'string' || !/^[0-9a-f]{32}$/.test(b.player)
     || !Number.isInteger(b.seed) || b.seed < 1 || b.seed > 0xffffffff
-    || !Array.isArray(b.ev) || b.ev.length > MAX_EVENTS || !b.ev.every(validEvent)) return fail(400, '記録の形式が正しくありません');
+    || !Array.isArray(b.ev) || b.ev.length > MAX_EVENTS || !b.ev.every(validEvent)) return fail(400, '記録の形式が正しくありません', 'Invalid game record');
 
   // 重い再現計算の前に、券・時間・使い回しを確かめる
-  if (!(await validTicket(b, env))) return fail(403, 'この記録はランキングに登録できません');
+  if (!(await validTicket(b, env))) return fail(403, 'この記録はランキングに登録できません', 'This game can’t be submitted to the ranking');
   const age = Date.now() - b.t;
-  if (age > TICKET_TTL) return fail(403, '始めてから時間がたちすぎたため、登録できません');
-  if (age + 1000 < minPlayMs(b)) return fail(403, '記録を確認できませんでした');
+  if (age > TICKET_TTL) return fail(403, '始めてから時間がたちすぎたため、登録できません', 'This game was started too long ago to submit');
+  if (age + 1000 < minPlayMs(b)) return fail(403, '記録を確認できませんでした', 'Couldn’t verify this game');
   const player = await hash(b.player);
   const used = await env.DB.prepare('SELECT player FROM scores WHERE mode=? AND seed=?').bind(b.mode, b.seed).first();
-  if (used && used.player !== player) return fail(409, 'この記録はすでに登録されています');
+  if (used && used.player !== player) return fail(409, 'この記録はすでに登録されています', 'This game has already been submitted');
 
   const r = createGame()({ mode: b.mode, seed: b.seed, ev: b.ev }, MAX_TICKS);
-  if (!r || r.score <= 0) return fail(422, '記録を確認できませんでした');
+  if (!r || r.score <= 0) return fail(422, '記録を確認できませんでした', 'Couldn’t verify this game');
 
   const old = await env.DB.prepare('SELECT score FROM scores WHERE mode=? AND player=?').bind(b.mode, player).first();
   const improved = !old || r.score > old.score;
@@ -113,10 +113,10 @@ export default {
       if (req.method === 'GET' && url.pathname === '/v1/ranking') return await ranking(url, env);
       if (req.method === 'POST' && url.pathname === '/v1/ticket') return await ticket(req, env);
       if (req.method === 'POST' && url.pathname === '/v1/score') return await submit(req, env);
-      return fail(404, '見つかりません');
+      return fail(404, '見つかりません', 'Not found');
     } catch (e) {
       console.error(e);
-      return fail(500, 'サーバーで問題が起きました。時間をおいてお試しください');
+      return fail(500, 'サーバーで問題が起きました。時間をおいてお試しください', 'Server error. Please try again later');
     }
   },
 };
