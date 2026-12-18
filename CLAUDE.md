@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## 最初に
 
 - **`HANDOFF.md` がマスター文書**。仕様、バランス目標、公開方針、次のタスク、「やらないと決めたこと」（9章）はそこにある。仕様や決定を変えたら HANDOFF.md も更新する。
@@ -13,20 +11,20 @@ Windows では Python に **`PYTHONUTF8=1` が必須**。付けないとテス�
 
 ```bash
 # 開発サーバー（テストにも必要。file:// では fetch が効かず音が鳴らない）
-python -m http.server 8765 --bind 127.0.0.1 -d src
+python3 -m http.server 8765 --bind 127.0.0.1 -d src
 
 # 全テスト（上のサーバーを起動したまま。45/45 が通ること）
-PYTHONUTF8=1 python tests/test_game.py
+PYTHONUTF8=1 python3 tests/test_game.py
 
 # 公開用ビルド（dist/ に両モード版・classic・fever の3フォルダと zip）
-python tools/build_release.py v1
+python3 tools/build_release.py v1
 
 # ランキングサーバー（worker/ で。初回は npm install）
 npm run dev       # 手元のサーバー（8787番）。本番のデータには触れない
 npm run deploy    # 本番へ（D1 のマイグレーションも適用）
 
 # ランキングの通しテスト（8765番と 8787番の両方を起動したまま。約2分）
-PYTHONUTF8=1 python tests/test_ranking.py
+PYTHONUTF8=1 python3 tests/test_ranking.py
 ```
 
 初回のみ: `pip install playwright` → `playwright install chromium`、`tests/` で `npm install`。
@@ -46,9 +44,9 @@ t.main()
 
 ```bash
 # クラシック: [[名前, PRESSURE.perLevel, AUTO.minRows]] 局数 手数上限
-PYTHONUTF8=1 python tests/run_exp.py '[["base",0.15,4]]' 20 400
+PYTHONUTF8=1 python3 tests/run_exp.py '[["base",0.15,4]]' 20 400
 # フィーバー: [[名前, 1手の思考時間ms, FEVERの上書き(省略可)]] 局数
-PYTHONUTF8=1 python tests/fever_exp.py '[["base",800]]' 10
+PYTHONUTF8=1 python3 tests/fever_exp.py '[["base",800]]' 10
 ```
 
 `run_exp.py` は3つ目を省くと minRows=2 で測る。ゲームの現在値は4なので必ず指定する。
